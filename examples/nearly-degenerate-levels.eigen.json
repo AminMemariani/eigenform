@@ -1,0 +1,30 @@
+{
+  "format": "eigenform-notebook",
+  "version": 1,
+  "id": "example-nearly-degenerate",
+  "title": "Nearly degenerate energy levels (100 digits)",
+  "settings": { "mode": "arbitrary", "precision": 100, "displayDigits": 20 },
+  "cells": [
+    {
+      "id": "md-intro",
+      "kind": "markdown",
+      "source": "# Nearly degenerate two-level system\n\nThe Hamiltonian $H = \\begin{pmatrix} 1 & \\delta \\\\ \\delta & 1 \\end{pmatrix}$ with $\\delta = 10^{-80}$ has eigenvalues $1 \\pm \\delta$. In binary64 the splitting is invisible; at 100 digits the Hermitian eigensolver resolves it.\n\nUnits: dimensionless energies. Indexing is zero-based."
+    },
+    {
+      "id": "cell-gap",
+      "kind": "code",
+      "source": "with_precision(100) {\n    let e0 = bigfloat(\"1\")\n    let delta = bigfloat(\"1e-80\")\n    let H = [[e0, delta], [delta, e0]]\n    let E = sort(eigh(H).values)\n    display(E[1] - E[0])\n    scatter([0, 1], E, y_offset = e0, y_label = \"E − 1\")\n}"
+    },
+    {
+      "id": "md-binary64",
+      "kind": "markdown",
+      "source": "For comparison, the same matrix in fast binary64 arithmetic: the off-diagonal entry is far below machine epsilon, so both eigenvalues round to 1."
+    },
+    {
+      "id": "cell-fast",
+      "kind": "code",
+      "source": "let H = fast([[1, 1e-80], [1e-80, 1]])\nlet E = eigh(H).values\nE[1] - E[0]",
+      "settings": { "mode": "exact" }
+    }
+  ]
+}

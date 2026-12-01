@@ -1,0 +1,23 @@
+{
+  "format": "eigenform-notebook",
+  "version": 1,
+  "id": "example-exact-precision",
+  "title": "Exact, arbitrary-precision and fast arithmetic",
+  "settings": { "mode": "exact", "precision": 100, "displayDigits": 20 },
+  "cells": [
+    {
+      "id": "md-modes",
+      "kind": "markdown",
+      "source": "# Three arithmetic modes\n\n* **Exact** — `0.1` means exactly $1/10$; integers have arbitrary size; radicals stay exact.\n* **Arbitrary precision** — decimal working precision chosen by you; digits lost in an input are never recovered.\n* **Fast** — binary64 for large workloads; mixing with arbitrary precision requires an explicit `fast(…)`."
+    },
+    { "id": "cell-exact-1", "kind": "code", "source": "0.1 + 0.2" },
+    { "id": "cell-exact-2", "kind": "code", "source": "(10^100 + 1) - 10^100" },
+    {
+      "id": "cell-huge",
+      "kind": "code",
+      "source": "with_precision(100) {\n    let a = bigfloat(\"1e-10000\")\n    let b = bigfloat(\"1e10000\")\n    display(a, b)\n    abs(a*b - 1) < bigfloat(\"1e-95\")\n}"
+    },
+    { "id": "cell-radicals", "kind": "code", "source": "sqrt(12) * sqrt(3)" },
+    { "id": "cell-pole", "kind": "code", "source": "plot(fn(x) => 1/x, -1, 1, samples = 201, title = \"1/x without a line across the pole\")", "settings": { "mode": "fast" } }
+  ]
+}

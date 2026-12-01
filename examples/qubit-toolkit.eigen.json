@@ -1,0 +1,39 @@
+{
+  "format": "eigenform-notebook",
+  "version": 1,
+  "id": "example-qubit-toolkit",
+  "title": "Qubit toolkit: Pauli algebra, Bell states, partial trace",
+  "settings": { "mode": "exact", "precision": 80, "displayDigits": 20 },
+  "cells": [
+    {
+      "id": "md-conventions",
+      "kind": "markdown",
+      "source": "# Qubit toolkit (exact arithmetic)\n\n**Conventions.** Basis order is big-endian: `ket(\"01\")` $= |0\\rangle\\otimes|1\\rangle$, and `kron(A, B)` puts $A$ on subsystem 0. `*` is the operator (matrix) product and never reorders factors; `.*` is elementwise. `inner(a, b)` conjugates its first argument. Natural units with $\\hbar = 1$."
+    },
+    {
+      "id": "cell-paulis",
+      "kind": "code",
+      "source": "let X = [[0, 1], [1, 0]]\nlet Y = [[0, -i], [i, 0]]\nlet Z = [[1, 0], [0, -1]]\ndisplay(X*Y - Y*X)\nX*Y - Y*X == 2*i*Z"
+    },
+    {
+      "id": "cell-expect",
+      "kind": "code",
+      "source": "let Y = [[0, -i], [i, 0]]\nlet psi = (ket(0) + i*ket(1)) / sqrt(2)\nexpect(Y, psi)"
+    },
+    {
+      "id": "cell-bell",
+      "kind": "code",
+      "source": "let bell = (ket(00) + ket(11)) / sqrt(2)\nlet rhoA = partial_trace(bell, 0)\ndisplay(rhoA)\nrhoA == identity(2) / 2"
+    },
+    {
+      "id": "cell-product",
+      "kind": "code",
+      "source": "let psi = ket(01)\ndisplay(partial_trace(psi, 0))   # keep the left qubit → |0⟩⟨0|\npartial_trace(psi, 1)            # keep the right qubit → |1⟩⟨1|"
+    },
+    {
+      "id": "cell-spectrum",
+      "kind": "code",
+      "source": "# Spectrum of a transverse-field Hamiltonian H = Z⊗Z + g (X⊗I + I⊗X)\nlet X = [[0, 1], [1, 0]]\nlet Z = [[1, 0], [0, -1]]\nlet I = identity(2)\nlet g = 1/2\nlet H = kron(Z, Z) + g * (kron(X, I) + kron(I, X))\nlet E = with_precision(30) { eigh(H).values }\nscatter(range(4), E, x_label = \"level\", y_label = \"energy\", title = \"Two-spin spectrum, g = 1/2\")"
+    }
+  ]
+}
