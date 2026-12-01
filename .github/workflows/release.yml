@@ -1,21 +1,29 @@
 name: release
 
-# Builds installers for every platform and attaches them to a DRAFT GitHub release.
-# Triggered only by pushing a version tag (e.g. `git tag v0.1.0 && git push origin v0.1.0`)
-# or manually from the Actions tab. A maintainer reviews and publishes the draft.
+# Builds the installers and publishes them as a GitHub release.
+# Trigger: push a version tag, e.g.  git tag v0.1.0 && git push origin v0.1.0
 #
-# Signing: if the secrets below are configured the macOS build is signed and notarized;
-# otherwise unsigned artifacts are produced and the release notes say so.
-#   APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
-#   APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID
+# Every asset gets a stable name so the README can link to
+#   https://github.com/<owner>/<repo>/releases/latest/download/<name>
+# which always points at the newest release.
+#
+# Signing: the macOS app is ad-hoc signed (no Apple Developer ID yet) and the Windows installer
+# is unsigned, so first launch shows the Gatekeeper / SmartScreen prompts the README explains.
 
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build and publish, e.g. v0.1.0"
+        required: true
 
 permissions:
   contents: write
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
 
 jobs:
   build:
@@ -23,9 +31,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, args: "--target universal-apple-darwin", rust_targets: "aarch64-apple-darwin,x86_64-apple-darwin" }
-          - { os: windows-latest, args: "", rust_targets: "" }
-          - { os: ubuntu-22.04, args: "", rust_targets: "" }
+          - os: macos-15
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+            args: --target universal-apple-darwin --bundles app,dmg
+            collect: |
+              cp target/universal-apple-darwin/release/bundle/dmg/*.dmg out/Eigenform-macOS.dmg
+          - os: windows-latest
+            rust_targets: ""
+            args: --bundles nsis
+            collect: |
+              cp target/release/bundle/nsis/*-setup.exe out/Eigenform-Windows-Setup.exe
+          - os: ubuntu-22.04
+            rust_targets: ""
+            args: --bundles deb,appimage
+            collect: |
+              cp target/release/bundle/deb/*.deb out/Eigenform-Linux.deb
+              cp target/release/bundle/appimage/*.AppImage out/Eigenform-Linux.AppImage
     runs-on: ${{ matrix.os }}
     steps:
       # This repository uses SHA-256 object format, which actions/checkout cannot clone yet.
@@ -34,7 +55,7 @@ jobs:
         run: |
           git init -q --object-format=sha256 .
           git remote add origin "https://github.com/${{ github.repository }}.git"
-          git fetch -q --depth 1 origin "${{ github.sha }}"
+          git fetch -q --depth 1 origin "refs/tags/${TAG}"
           git checkout -q --detach FETCH_HEAD
       - uses: dtolnay/rust-toolchain@stable
         with: { targets: "${{ matrix.rust_targets }}" }
@@ -44,24 +65,53 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
       - run: npm ci --include=dev
-      - uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - run: npm run tauri build -- ${{ matrix.args }}
+      - name: Collect installers
+        shell: bash
+        run: |
+          mkdir -p out
+          ${{ matrix.collect }}
+          ls -la out
+      - uses: actions/upload-artifact@v4
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "Eigenform ${{ github.ref_name }}"
-          releaseBody: |
-            Download the installer for your platform below.
-            * macOS (Apple Silicon + Intel): `.dmg` (universal)
-            * Windows x64: `-setup.exe` (bundles an offline WebView2 installer)
-            * Linux x86-64: `.deb` (Ubuntu 22.04+ / Debian 12+) or `.AppImage`
-            Unless stated otherwise these builds are **unsigned**; see the README for first-launch steps.
-          releaseDraft: true
-          prerelease: false
-          args: ${{ matrix.args }}
+          name: installers-${{ matrix.os }}
+          path: out/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<EOF
+          ## Download
+
+          | Your computer | File |
+          | --- | --- |
+          | Mac (Apple Silicon or Intel, macOS 11 or newer) | **Eigenform-macOS.dmg** |
+          | Windows 10 or 11 (64-bit) | **Eigenform-Windows-Setup.exe** |
+          | Linux (Ubuntu 22.04+, Debian 12+) | Eigenform-Linux.deb |
+          | Other Linux (64-bit) | Eigenform-Linux.AppImage |
+
+          Step-by-step instructions, including what to click on the first-launch security prompts:
+          https://github.com/${GH_REPO}#install-in-a-few-clicks
+
+          These builds are not signed with a paid Apple or Microsoft certificate yet, so your
+          computer asks once whether you trust the app. SHA256SUMS.txt lists checksums.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "Eigenform ${TAG}" --notes-file notes.md --latest
+          fi

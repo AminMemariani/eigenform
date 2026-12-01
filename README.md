@@ -34,10 +34,25 @@ screen coordinates, so the two points really appear on opposite sides of zero.
 
 ---
 
+## Download
+
+| Your computer | Download |
+| --- | --- |
+| **Mac** (Apple Silicon or Intel, macOS 11 or newer) | [**Eigenform-macOS.dmg**](https://github.com/AminMemariani/eigenform/releases/latest/download/Eigenform-macOS.dmg) |
+| **Windows** 10 or 11 (64-bit) | [**Eigenform-Windows-Setup.exe**](https://github.com/AminMemariani/eigenform/releases/latest/download/Eigenform-Windows-Setup.exe) |
+| **Linux** (Ubuntu 22.04+, Debian 12+) | [Eigenform-Linux.deb](https://github.com/AminMemariani/eigenform/releases/latest/download/Eigenform-Linux.deb) · [Eigenform-Linux.AppImage](https://github.com/AminMemariani/eigenform/releases/latest/download/Eigenform-Linux.AppImage) |
+
+Not sure what to do with the file? Follow [Install in a few clicks](#install-in-a-few-clicks) below.
+All versions are on the [Releases page](https://github.com/AminMemariani/eigenform/releases).
+
+---
+
 ## Contents
 
+- [Download](#download)
+- [Install in a few clicks](#install-in-a-few-clicks)
 - [Features](#features)
-- [Install](#install)
+- [Install for developers](#install-for-developers)
 - [Quick start](#quick-start)
 - [The language](#the-language)
 - [Number modes and the precision contract](#number-modes-and-the-precision-contract)
@@ -52,6 +67,73 @@ screen coordinates, so the two points really appear on opposite sides of zero.
 - [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
 - [License](#license)
+
+---
+
+## Install in a few clicks
+
+No programming knowledge is needed. Installing takes about two minutes and works without an
+internet connection afterwards.
+
+> **Why does my computer warn me?** Eigenform is free and not yet signed with a paid Apple or
+> Microsoft certificate, so the first time you open it your computer asks whether you trust it.
+> This happens only once. The steps below show exactly what to click.
+
+### On a Mac
+
+1. Download [**Eigenform-macOS.dmg**](https://github.com/AminMemariani/eigenform/releases/latest/download/Eigenform-macOS.dmg).
+   One file works on any Mac running macOS 11 (Big Sur) or newer, with an Apple chip (M1, M2, M3, …) or an Intel chip.
+2. Open your **Downloads** folder and double-click **Eigenform-macOS.dmg**. A window opens.
+3. Drag the **Eigenform** icon onto the **Applications** folder in that window.
+4. Close the window, then eject the disk: in Finder's sidebar, click the ⏏ button next to **Eigenform**.
+5. Open **Applications** and double-click **Eigenform**.
+6. The first time, macOS says it *"could not verify Eigenform"*. Click **Done** (not *Move to Trash*).
+7. Open **System Settings** (Apple menu  → System Settings) → **Privacy & Security**. Scroll down
+   to the message about Eigenform and click **Open Anyway**, then confirm with your password or
+   Touch ID.
+   *On macOS 14 or older you can instead right-click (or Control-click) Eigenform in Applications and choose **Open**.*
+8. Eigenform opens. From now on it starts normally, like any other app.
+
+### On Windows
+
+1. Download [**Eigenform-Windows-Setup.exe**](https://github.com/AminMemariani/eigenform/releases/latest/download/Eigenform-Windows-Setup.exe).
+2. Open your **Downloads** folder and double-click **Eigenform-Windows-Setup.exe**.
+3. If a blue window says *"Windows protected your PC"*, click **More info**, then **Run anyway**.
+4. Click **Next** and then **Install**. No administrator password is needed: Eigenform installs
+   just for your user account. If your computer lacks the Microsoft WebView2 component, the
+   installer adds it automatically.
+5. Click **Finish**. Eigenform is now in the **Start menu**: press the Windows key and type *Eigenform*.
+
+### On Linux
+
+- **Ubuntu or Debian:** download [Eigenform-Linux.deb](https://github.com/AminMemariani/eigenform/releases/latest/download/Eigenform-Linux.deb)
+  and double-click it to open it in your software center, then click **Install**. (Terminal
+  alternative: `sudo apt install ./Eigenform-Linux.deb`.)
+- **Any other distribution:** download [Eigenform-Linux.AppImage](https://github.com/AminMemariani/eigenform/releases/latest/download/Eigenform-Linux.AppImage),
+  right-click it → **Properties** → **Permissions** → tick **Allow executing file as program**, then double-click it.
+
+### First steps after installing
+
+1. On the welcome screen, click **Try a quantum example**. Within a few seconds you see a
+   calculation and a plot. If you do, everything works.
+2. Click inside a grey code box, change a number, and press **Shift + Enter** to recalculate.
+3. Use **Save** in the toolbar to keep your work.
+
+### Updating and uninstalling
+
+- **Update:** download the newest file from the links above and install it the same way; it replaces the old version. Your saved notebooks are not touched.
+- **Uninstall on Mac:** drag **Eigenform** from Applications to the Trash.
+- **Uninstall on Windows:** **Settings → Apps → Installed apps → Eigenform → Uninstall**.
+- Your notebooks are ordinary files wherever you saved them, so uninstalling never deletes them.
+
+### Something went wrong?
+
+| What you see | What to do |
+| --- | --- |
+| Mac: *"Eigenform is damaged and can't be opened"* | Download the `.dmg` again (the file may have been cut off) and repeat the Mac steps. If the message stays, open the **Terminal** app, paste `xattr -cr /Applications/Eigenform.app`, press Return, and open Eigenform again. |
+| Mac: no **Open Anyway** button in Privacy & Security | Try to open Eigenform once more first (step 5); the button appears for about an hour after that attempt. |
+| Windows: no **Run anyway** button | Click **More info** first; the button only appears after that. Some company computers block unsigned apps. In that case, ask your IT department. |
+| The app opens but the example shows an error | Click **Restart kernel** in the toolbar and try again. If it persists, please [open an issue](https://github.com/AminMemariani/eigenform/issues) with a screenshot. |
 
 ---
 
@@ -71,7 +153,9 @@ screen coordinates, so the two points really appear on opposite sides of zero.
 
 ---
 
-## Install
+## Install for developers
+
+Most people should use the [downloads above](#download). These options build Eigenform from source.
 
 ### Option 1: one command (macOS and Linux, builds from source)
 
@@ -99,22 +183,19 @@ The script:
 Options: `--prefix DIR` (install location), `--cli-only` (skip the desktop app), `--yes` (no prompts).
 The first build takes about 3–5 minutes.
 
-### Option 2: prebuilt installers
+### Option 2: publish a new release (maintainers)
 
-Installers are produced by the [`release` workflow](.github/workflows/release.yml) and attached to
-[GitHub Releases](https://github.com/AminMemariani/eigenform/releases):
+Pushing a version tag builds every installer in CI and publishes them under stable names, which
+keeps the download links above pointing at the newest version:
 
-| Platform | File | Notes |
-| --- | --- | --- |
-| macOS 11+ (Apple Silicon and Intel) | `Eigenform_<version>_universal.dmg` | Open, drag **Eigenform** to Applications. |
-| Windows 10/11 x64 | `Eigenform_<version>_x64-setup.exe` | Includes an offline WebView2 installer for machines without it. |
-| Ubuntu 22.04+ / Debian 12+ x86-64 | `eigenform_<version>_amd64.deb` | `sudo apt install ./eigenform_<version>_amd64.deb` |
-| Other Linux x86-64 | `eigenform_<version>_amd64.AppImage` | `chmod +x` and run. |
+```sh
+# bump "version" in src-tauri/tauri.conf.json and package.json first
+git tag v0.2.0 && git push origin v0.2.0
+```
 
-> **Unsigned builds.** Until signing certificates are configured, the installers are unsigned.
-> On macOS, right-click the app → **Open** the first time (or run
-> `xattr -dr com.apple.quarantine /Applications/Eigenform.app`). On Windows, choose
-> **More info → Run anyway** in SmartScreen.
+See [`.github/workflows/release.yml`](.github/workflows/release.yml). The macOS app is ad-hoc
+signed and the Windows installer is unsigned; adding an Apple Developer ID and a Windows
+code-signing certificate later removes the first-launch prompts.
 
 ### Option 3: manual build (any platform, including Windows)
 
