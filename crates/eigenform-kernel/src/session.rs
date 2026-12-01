@@ -2,7 +2,7 @@
 //!
 //! * Jobs run in submission order on the worker (never on the UI thread).
 //! * Every job has its own cancellation flag; `cancel_all` signals every queued/running job.
-//! * A panic inside a job is caught, reported as a diagnostic, and the session scope is reset —
+//! * A panic inside a job is caught, reported as a diagnostic, and the session scope is reset;
 //!   the notebook and its saved inputs are unaffected.
 //! * `restart` cancels everything and replaces the worker with a fresh, empty session.
 

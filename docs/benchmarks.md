@@ -10,7 +10,7 @@ criterion benchmark suite with peak-memory reporting is still to come.
 | `eigh` of 4×4 tridiagonal, smallest eigenvalue = (3 − √5)/2 | BigFloat[100] | < 0.01 s | < 0.01 s | 3.2 MB |
 | same at 500 digits | BigFloat[500] | 0.01 s | < 0.01 s | 3.6 MB |
 | 60×60 × 60×60 exact Gaussian-integer product, before optimisation | Exact complex | 0.74 s | 0.74 s | 17 MB |
-| same, after Gaussian-integer fast path | Exact complex | 0.35 s* | 0.04 s | — |
+| same, after Gaussian-integer fast path | Exact complex | 0.35 s* | 0.04 s | not measured |
 | 300×300 complex binary64 product (matrix built by interpreted `map`) | Complex f64 | 0.69 s | 0.64 s | 202 MB |
 
 \* wall time includes process start-up; CPU time is the meaningful figure.

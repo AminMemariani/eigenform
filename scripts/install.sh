@@ -7,7 +7,7 @@
 #
 # What it does:
 #   1. checks for Rust (rustup) and Node.js ≥ 20, and Linux WebKitGTK packages;
-#      it never installs them silently — it prints the exact command and asks first
+#      it never installs them silently; it prints the exact command and asks first
 #   2. clones the repository if not already inside it
 #   3. installs JS dependencies and builds the desktop app in release mode
 #   4. macOS: copies Eigenform.app to ~/Applications (or --prefix)
@@ -131,7 +131,7 @@ case "$OS" in
       npm run tauri build -- --bundles deb
       DEB="$(ls target/release/bundle/deb/*.deb | head -1)"
       sudo apt-get install -y "./$DEB"
-      bold "Installed $DEB — launch 'Eigenform' from your applications menu"
+      bold "Installed $DEB. Launch 'Eigenform' from your applications menu."
     else
       npm run tauri build -- --bundles appimage
       IMG="$(ls target/release/bundle/appimage/*.AppImage | head -1)"

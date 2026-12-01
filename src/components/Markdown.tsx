@@ -57,5 +57,5 @@ export function renderMarkdown(src: string): string {
 
 export default function Markdown({ source }: { source: string }) {
   const html = useMemo(() => renderMarkdown(source), [source]);
-  return <div className="markdown" dangerouslySetInnerHTML={{ __html: html || "<p class='muted'>Empty markdown cell — double-click to edit</p>" }} />;
+  return <div className="markdown" dangerouslySetInnerHTML={{ __html: html || "<p class='muted'>Empty markdown cell. Double-click to edit.</p>" }} />;
 }

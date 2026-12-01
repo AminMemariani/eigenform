@@ -36,7 +36,7 @@ computed or stored.
 * Products and quotients: `prec = min(p, q)`.
 * Sums and differences track absolute uncertainty, so `1.000…001 − 1` keeps only the digits
   that survive cancellation. In the 1e-80 example the eigenvalues have 100 digits; their
-  difference `2e-80` is labelled `BigFloat[20]` — exactly the digits that are meaningful.
+  difference `2e-80` is labelled `BigFloat[20]`, exactly the digits that are meaningful.
 * `exp` loses `log10|x|` digits of relative accuracy and the label reflects it.
 * Raising the precision later never increases a value's `prec`.
 
@@ -61,5 +61,5 @@ computed or stored.
 ## Serialization
 
 Values cross IPC, files and clipboard as tagged JSON (`docs/ipc-contract.md`). BigFloats use
-`canonical()` — every stored digit in scientific notation — so `parse(canonical(x)) == x`
+`canonical()` (every stored digit, in scientific notation), so `parse(canonical(x)) == x`
 exactly (tested). JSON numbers appear only for metadata and plot display coordinates.

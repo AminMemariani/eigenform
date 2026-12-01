@@ -2,7 +2,7 @@
 
 # Eigenform
 
-**An offline scientific notebook for quantum physicists — exact, arbitrary-precision, and fast arithmetic in one kernel.**
+**An offline scientific notebook for quantum physicists: exact, arbitrary-precision, and fast arithmetic in one kernel.**
 
 [![build](https://github.com/AminMemariani/eigenform/actions/workflows/build.yml/badge.svg)](https://github.com/AminMemariani/eigenform/actions/workflows/build.yml)
 ![platform](https://img.shields.io/badge/tested-macOS%20Apple%20Silicon-blue)
@@ -59,7 +59,7 @@ screen coordinates, so the two points really appear on opposite sides of zero.
 
 | Area | What you get |
 | --- | --- |
-| **Three number modes** | *Exact* (`0.1` is exactly 1/10, unbounded integers, exact radicals such as `sqrt(2)/2`), *Arbitrary precision* (decimal working precision you choose — 50, 100, 500, … up to 100 000 digits), and *Fast* binary64. The active mode and precision are shown next to every result. |
+| **Three number modes** | *Exact* (`0.1` is exactly 1/10, unbounded integers, exact radicals such as `sqrt(2)/2`), *Arbitrary precision* (decimal working precision you choose, such as 50, 100, 500, … up to 100 000 digits), and *Fast* binary64. The active mode and precision are shown next to every result. |
 | **Honest precision** | Significance tracking: digits lost to cancellation are dropped from a value's label and never come back when you raise the precision. Mixing high-precision and binary64 values needs an explicit conversion. |
 | **Linear algebra** | Matrix products that preserve operator order (`*`) and elementwise products (`.*`), transpose / conjugate transpose, trace, determinant, linear solve, inverse, Kronecker products, and a **Hermitian eigensolver (Jacobi) at any precision**, for real or complex matrices. |
 | **Quantum toolkit** | `ket("01")`, inner and outer products, `expect`, `commutator`, `normalize`, `density`, and `partial_trace` with documented subsystem ordering. Results are exact when the input is exact. |
@@ -73,7 +73,7 @@ screen coordinates, so the two points really appear on opposite sides of zero.
 
 ## Install
 
-### Option 1 — one command (macOS and Linux, builds from source)
+### Option 1: one command (macOS and Linux, builds from source)
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/AminMemariani/eigenform/main/scripts/install.sh | bash
@@ -99,7 +99,7 @@ The script:
 Options: `--prefix DIR` (install location), `--cli-only` (skip the desktop app), `--yes` (no prompts).
 The first build takes about 3–5 minutes.
 
-### Option 2 — prebuilt installers
+### Option 2: prebuilt installers
 
 Installers are produced by the [`release` workflow](.github/workflows/release.yml) and attached to
 [GitHub Releases](https://github.com/AminMemariani/eigenform/releases):
@@ -116,7 +116,7 @@ Installers are produced by the [`release` workflow](.github/workflows/release.ym
 > `xattr -dr com.apple.quarantine /Applications/Eigenform.app`). On Windows, choose
 > **More info → Run anyway** in SmartScreen.
 
-### Option 3 — manual build (any platform, including Windows)
+### Option 3: manual build (any platform, including Windows)
 
 1. Install the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS
    (Windows: Microsoft C++ Build Tools and WebView2; Linux: `libwebkit2gtk-4.1-dev` and friends).
@@ -158,9 +158,9 @@ Installers appear under `target/release/bundle/`.
 
 Bundled examples (**Examples** menu):
 
-- **Nearly degenerate energy levels** — the 100-digit eigenvalue problem shown above, plus the same matrix in binary64 for contrast.
-- **Qubit toolkit** — Pauli algebra, ⟨Y⟩ for a complex state, Bell-state partial traces, and a two-spin spectrum.
-- **Exact, arbitrary-precision and fast arithmetic** — `0.1 + 0.2`, `1e-10000 × 1e10000`, radicals, and a pole plotted without a false line.
+- **Nearly degenerate energy levels:** the 100-digit eigenvalue problem shown above, plus the same matrix in binary64 for contrast.
+- **Qubit toolkit:** Pauli algebra, ⟨Y⟩ for a complex state, Bell-state partial traces, and a two-spin spectrum.
+- **Exact, arbitrary-precision and fast arithmetic:** `0.1 + 0.2`, `1e-10000 × 1e10000`, radicals, and a pole plotted without a false line.
 
 ---
 
@@ -280,7 +280,7 @@ The tagged value encoding and the IPC commands are specified in
 
 ## Headless CLI
 
-The CLI uses the same kernel as the app — useful for scripting, CI, and checking notebooks.
+The CLI uses the same kernel as the app, which makes it useful for scripting, CI, and checking notebooks.
 
 ```sh
 eigenform eval "0.1 + 0.2" --mode exact

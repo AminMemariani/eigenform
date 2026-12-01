@@ -381,7 +381,7 @@ fn call_inner(it: &mut Interp, a: &Args, span: Span) -> KResult<Value> {
             Ok(num_list((0..n).map(|k| if k == idx { one.clone() } else { zero.clone() }).collect()))
         }
         "inner" => {
-            a.need(2, "inner(a, b)  — conjugates a")?;
+            a.need(2, "inner(a, b) (conjugates a)")?;
             Ok(Value::Num(inner(&vec_arg(a.get(0), "a")?, &vec_arg(a.get(1), "b")?)?))
         }
         "outer" => {

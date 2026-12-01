@@ -33,7 +33,7 @@ export default function App() {
   const latestJob = useRef<Record<string, string>>({});
 
   useEffect(() => {
-    if (!isTauri()) { setStatus("Running outside the desktop app — kernel unavailable"); return; }
+    if (!isTauri()) { setStatus("Running outside the desktop app: kernel unavailable"); return; }
     kernel.listExamples().then(setExamples).catch((e) => setStatus(String(e)));
     kernel.recoverAutosave().then((n) => n && setRecovered(n)).catch(() => {});
   }, []);
