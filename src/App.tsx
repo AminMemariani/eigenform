@@ -91,12 +91,16 @@ export default function App() {
     setRunning({});
   }, []);
 
-  const loadNotebook = (n: Notebook, p: string | null) => {
-    setNb({ ...n, cells: n.cells.map((c) => ({ ...c, id: c.id || crypto.randomUUID() })) });
+  const loadNotebook = (n: Notebook, p: string | null): Notebook => {
+    const loaded = { ...n, cells: n.cells.map((c) => ({ ...c, id: c.id || crypto.randomUUID() })) };
+    // Publish synchronously: callers may run cells before React re-renders.
+    nbRef.current = loaded;
+    setNb(loaded);
     setPath(p);
     setDirty(false);
     setRecovered(null);
     setFocusId(n.cells[0]?.id ?? null);
+    return loaded;
   };
 
   const doOpen = async () => {
@@ -125,9 +129,9 @@ export default function App() {
     const e = ex ?? examples[0];
     if (!e) return;
     const n: Notebook = { ...e, id: crypto.randomUUID(), cells: e.cells.map((c) => ({ ...c, id: crypto.randomUUID() })) };
-    loadNotebook(n, null);
+    const loaded = loadNotebook(n, null);
     setDirty(true);
-    await runAll(n);
+    await runAll(loaded);
   };
 
   const insertCell = useCallback((source: string, kind: Cell["kind"] = "code") => {

@@ -1,0 +1,60 @@
+name: release
+
+# Builds installers for every platform and attaches them to a DRAFT GitHub release.
+# Triggered only by pushing a version tag (e.g. `git tag v0.1.0 && git push origin v0.1.0`)
+# or manually from the Actions tab. A maintainer reviews and publishes the draft.
+#
+# Signing: if the secrets below are configured the macOS build is signed and notarized;
+# otherwise unsigned artifacts are produced and the release notes say so.
+#   APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+#   APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-14, args: "--target universal-apple-darwin", rust_targets: "aarch64-apple-darwin,x86_64-apple-darwin" }
+          - { os: windows-latest, args: "", rust_targets: "" }
+          - { os: ubuntu-22.04, args: "", rust_targets: "" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.rust_targets }}" }
+      - uses: Swatinem/rust-cache@v2
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci --include=dev
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "Eigenform ${{ github.ref_name }}"
+          releaseBody: |
+            Download the installer for your platform below.
+            * macOS (Apple Silicon + Intel): `.dmg` (universal)
+            * Windows x64: `-setup.exe` (bundles an offline WebView2 installer)
+            * Linux x86-64: `.deb` (Ubuntu 22.04+ / Debian 12+) or `.AppImage`
+            Unless stated otherwise these builds are **unsigned**; see the README for first-launch steps.
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
