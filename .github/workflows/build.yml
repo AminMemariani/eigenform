@@ -57,7 +57,21 @@ jobs:
       - run: npm ci --include=dev
       # Unsigned development artifacts. Signing/notarization needs APPLE_* and Windows
       # certificate secrets, which are not configured; release signing is milestone 5.
-      - run: npm run tauri build -- --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      # macOS runners intermittently fail to eject the temporary disk while creating the DMG
+      # ("hdiutil: couldn't eject ... Resource busy"). Retry; compiled output is reused, so a
+      # retry only repeats the bundling.
+      - name: Build installers
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            npm run tauri build -- --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} && exit 0
+            echo "::warning::bundling attempt $attempt failed; retrying"
+            if [ "$RUNNER_OS" = "macOS" ]; then
+              hdiutil info | awk '/^\/dev\/disk[0-9]+\t/{print $1}' | xargs -n1 hdiutil detach -force 2>/dev/null || true
+              sleep 10
+            fi
+          done
+          exit 1
       - name: Checksums
         shell: bash
         run: |

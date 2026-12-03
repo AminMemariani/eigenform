@@ -379,7 +379,7 @@ Install it alone with `cargo install --path crates/eigenform-cli` or `./scripts/
 
 ## Development
 
-Prerequisites: Rust ≥ 1.80, Node.js ≥ 20, and the
+Prerequisites: current stable Rust, Node.js ≥ 20, and the
 [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```sh

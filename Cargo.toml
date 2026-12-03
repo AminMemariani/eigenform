@@ -6,7 +6,6 @@ members = ["crates/eigenform-kernel", "crates/eigenform-cli", "src-tauri"]
 version = "0.1.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
-rust-version = "1.80"
 
 [workspace.dependencies]
 num-bigint = "0.4"

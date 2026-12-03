@@ -65,7 +65,20 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
       - run: npm ci --include=dev
-      - run: npm run tauri build -- ${{ matrix.args }}
+      # macOS runners intermittently fail to eject the temporary disk while creating the DMG
+      # ("hdiutil: couldn't eject ... Resource busy"). Retry; only the bundling is repeated.
+      - name: Build installers
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            npm run tauri build -- ${{ matrix.args }} && exit 0
+            echo "::warning::bundling attempt $attempt failed; retrying"
+            if [ "$RUNNER_OS" = "macOS" ]; then
+              hdiutil info | awk '/^\/dev\/disk[0-9]+\t/{print $1}' | xargs -n1 hdiutil detach -force 2>/dev/null || true
+              sleep 10
+            fi
+          done
+          exit 1
       - name: Collect installers
         shell: bash
         run: |
